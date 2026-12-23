@@ -1,0 +1,1654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>El Hilo Rojo del Destino</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond & Great Vibes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Great+Vibes&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-center: #26040a;
+      --bg-edge: #050102;
+      --red-neon: #ff2a4b;
+      --red-light: #ff6b81;
+      --red-deep: #8f0e23;
+      --paper-light: #fdf7eb;
+      --paper-mid: #f3e5c8;
+      --paper-dark: #dcc398;
+      --ink: #3c2225;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, var(--bg-center) 0%, #140205 52%, var(--bg-edge) 100%);
+      font-family: 'Inter', sans-serif;
+      color: #faeef0;
+      user-select: none;
+    }
+
+    .font-serif-elegant {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 38%, rgba(3, 0, 1, 0.78) 100%);
+      z-index: 2;
+    }
+
+    #mainCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 5;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #mainCanvas:active {
+      cursor: grabbing;
+    }
+
+    .story-text {
+      text-shadow: 0 2px 22px rgba(255, 42, 75, 0.42), 0 0 10px rgba(0, 0, 0, 0.9);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .text-hidden {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .text-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #scrollOverlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.8s ease, visibility 0.8s;
+      padding: 16px;
+    }
+
+    #scrollOverlay.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .scroll-wrapper {
+      position: relative;
+      width: min(92vw, 480px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: scale(0.88);
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #scrollOverlay.active .scroll-wrapper {
+      transform: scale(1);
+    }
+
+    .scroll-roller {
+      width: 104%;
+      height: 28px;
+      border-radius: 16px;
+      position: relative;
+      z-index: 30;
+      background: linear-gradient(
+        180deg,
+        #b8986b 0%,
+        #e8d5b2 22%,
+        #fff7e8 48%,
+        #d9bf94 78%,
+        #8f6e44 100%
+      );
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.6),
+        inset 0 2px 3px rgba(255, 255, 255, 0.55),
+        inset 0 -3px 6px rgba(60, 36, 16, 0.35);
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scroll-roller::before,
+    .scroll-roller::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      width: 16px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 45% 45%, #8a6b42 0%, #c9ab7e 38%, #5e4324 72%, #3a2612 100%);
+      box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.6);
+    }
+    .scroll-roller::before { left: -4px; }
+    .scroll-roller::after { right: -4px; }
+
+    .scroll-paper {
+      width: 94%;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0.96;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(255, 255, 255, 0.72), transparent 55%),
+        radial-gradient(circle at 82% 88%, rgba(190, 150, 95, 0.18), transparent 60%),
+        linear-gradient(180deg, var(--paper-mid) 0%, var(--paper-light) 14%, var(--paper-light) 86%, var(--paper-mid) 100%);
+      box-shadow:
+        inset 0 18px 22px -12px rgba(74, 46, 18, 0.28),
+        inset 0 -18px 22px -12px rgba(74, 46, 18, 0.28),
+        0 20px 50px rgba(0, 0, 0, 0.65);
+      transition: max-height 1.5s cubic-bezier(0.22, 1, 0.36, 1), padding 1.2s ease;
+      position: relative;
+      z-index: 20;
+    }
+
+    .scroll-wrapper.unrolled .scroll-paper {
+      max-height: 76vh;
+      overflow-y: auto;
+      padding: 28px 24px 26px 24px;
+    }
+
+    .scroll-paper::-webkit-scrollbar {
+      width: 4px;
+    }
+    .scroll-paper::-webkit-scrollbar-thumb {
+      background: rgba(143, 14, 35, 0.28);
+      border-radius: 99px;
+    }
+
+    .scroll-paper-inner {
+      border: 1px solid rgba(143, 14, 35, 0.16);
+      border-radius: 10px;
+      padding: 18px 16px;
+      position: relative;
+    }
+
+    #ribbonWrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      cursor: grab;
+      touch-action: none;
+      transition: opacity 0.5s ease, transform 0.65s cubic-bezier(0.32, 0, 0.67, 0);
+    }
+
+    #ribbonWrap:active {
+      cursor: grabbing;
+    }
+
+    #ribbonWrap.untied {
+      opacity: 0;
+      transform: translateY(48px) scale(1.06);
+      pointer-events: none;
+    }
+
+    .ribbon-glow {
+      filter: drop-shadow(0 0 10px rgba(255, 42, 75, 0.85)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+      transition: transform 0.08s ease-out;
+    }
+
+    .cord-coil {
+      transition: opacity 0.25s ease, transform 0.35s ease;
+    }
+
+    .type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      background-color: #b91c34;
+      margin-left: 2px;
+      vertical-align: -0.15em;
+      animation: blinkCursor 0.85s infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { box-shadow: 0 0 14px rgba(255, 42, 75, 0.35); }
+      50% { box-shadow: 0 0 26px rgba(255, 42, 75, 0.72); }
+    }
+
+    .btn-pulse {
+      animation: pulseSoft 2.5s ease-in-out infinite;
+    }
+
+    #qrcode img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+    }
+
+    #audioToggleBtn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 45;
+    }
+
+    #cornerDotBtn {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: rgba(255, 42, 75, 0.55);
+      border: 1px solid rgba(255, 194, 204, 0.55);
+      box-shadow: 0 0 10px rgba(255, 42, 75, 0.5);
+      z-index: 46;
+      cursor: pointer;
+      transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #cornerDotBtn:hover,
+    #cornerDotBtn:focus-visible {
+      transform: scale(1.35);
+      background: rgba(255, 42, 75, 0.92);
+      box-shadow: 0 0 14px rgba(255, 42, 75, 0.85);
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <button id="audioToggleBtn" type="button" title="Activar o silenciar música"
+    class="px-3.5 py-2 rounded-full bg-rose-950/65 hover:bg-rose-800/75 border border-rose-300/25 text-rose-100 text-xs tracking-wide backdrop-blur-sm transition cursor-pointer flex items-center gap-1.5">
+    <span id="audioIcon">♪</span>
+    <span id="audioLabel">Música</span>
+  </button>
+
+  <button id="cornerDotBtn" type="button" title="Panel de sonido" aria-label="Abrir panel de sonido"></button>
+
+  <div id="soundPanel" class="fixed bottom-10 left-4 z-50 hidden w-[min(92vw,340px)] max-h-[82vh] overflow-y-auto rounded-2xl bg-[#1b070c]/95 border border-rose-300/25 p-4 shadow-2xl backdrop-blur-md text-rose-50">
+    <div class="flex items-center justify-between mb-2">
+      <h3 class="font-serif-elegant italic text-xl text-rose-100">Paneles de sonido</h3>
+      <button id="closeSoundPanelBtn" type="button" class="text-xs text-rose-200/70 hover:text-white cursor-pointer">✕</button>
+    </div>
+    <p class="text-[11px] text-rose-200/70 mb-3">Configurá por separado el audio de fondo y el audio de la carta (sin melodía sintética).</p>
+
+    <div class="rounded-xl bg-black/35 border border-rose-300/15 p-3 mb-3">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-medium text-rose-100">1. Audio de fondo</span>
+        <span id="bgSoundBadge" class="text-[10px] text-rose-200/65">Sin audio</span>
+      </div>
+
+      <label class="block text-[11px] text-rose-200/80 mb-1" for="bgSoundUrlInput">URL o ruta del audio de fondo</label>
+      <input id="bgSoundUrlInput" type="text" placeholder="https://.../fondo.mp3 o ./fondo.mp3"
+        class="w-full px-3 py-1.5 rounded-lg bg-black/45 border border-rose-200/25 text-xs text-white focus:outline-none focus:border-rose-400 mb-2" />
+
+      <label class="block text-[11px] text-rose-200/80 mb-1" for="bgSoundFileInput">O archivo local para el fondo</label>
+      <input id="bgSoundFileInput" type="file" accept="audio/*"
+        class="w-full text-[11px] text-rose-200/80 file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:bg-rose-800/70 file:text-rose-100 hover:file:bg-rose-700 mb-2 cursor-pointer" />
+
+      <label class="block text-[11px] text-rose-200/80 mb-1" for="bgVolumeRange">
+        Volumen fondo: <span id="bgVolumeLabel">45%</span>
+      </label>
+      <input id="bgVolumeRange" type="range" min="0" max="100" value="45"
+        class="w-full accent-[#ff2a4b] mb-2 cursor-pointer" />
+
+      <div class="flex items-center justify-between gap-2">
+        <button id="clearBgSoundBtn" type="button"
+          class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] transition cursor-pointer">
+          Quitar fondo
+        </button>
+        <button id="saveBgSoundBtn" type="button"
+          class="px-3 py-1 rounded-lg bg-[#b91c34] hover:bg-[#ff2a4b] text-white text-[11px] font-medium transition cursor-pointer">
+          Guardar fondo
+        </button>
+      </div>
+    </div>
+
+    <div class="rounded-xl bg-black/35 border border-rose-300/15 p-3 mb-2">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-medium text-rose-100">2. Audio de la carta</span>
+        <span id="letterSoundBadge" class="text-[10px] text-rose-200/65">Sin audio</span>
+      </div>
+
+      <label class="block text-[11px] text-rose-200/80 mb-1" for="letterSoundUrlInput">URL o ruta del audio de la carta</label>
+      <input id="letterSoundUrlInput" type="text" placeholder="https://.../carta.ogg o ./carta.mp3"
+        class="w-full px-3 py-1.5 rounded-lg bg-black/45 border border-rose-200/25 text-xs text-white focus:outline-none focus:border-rose-400 mb-2" />
+
+      <label class="block text-[11px] text-rose-200/80 mb-1" for="letterSoundFileInput">O archivo local para la carta</label>
+      <input id="letterSoundFileInput" type="file" accept="audio/*"
+        class="w-full text-[11px] text-rose-200/80 file:mr-2 file:py-1 file:px-2.5 file:rounded-full file:border-0 file:text-[11px] file:bg-rose-800/70 file:text-rose-100 hover:file:bg-rose-700 mb-2 cursor-pointer" />
+
+      <label class="block text-[11px] text-rose-200/80 mb-1" for="letterVolumeRange">
+        Volumen carta: <span id="letterVolumeLabel">85%</span>
+      </label>
+      <input id="letterVolumeRange" type="range" min="0" max="100" value="85"
+        class="w-full accent-[#ff2a4b] mb-2 cursor-pointer" />
+
+      <div class="flex items-center justify-between gap-2">
+        <button id="clearLetterSoundBtn" type="button"
+          class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] transition cursor-pointer">
+          Quitar carta
+        </button>
+        <button id="saveLetterSoundBtn" type="button"
+          class="px-3 py-1 rounded-lg bg-[#b91c34] hover:bg-[#ff2a4b] text-white text-[11px] font-medium transition cursor-pointer">
+          Guardar carta
+        </button>
+      </div>
+    </div>
+
+    <p id="soundStatusMsg" class="text-[11px] text-rose-200/80 min-h-[16px] mt-1"></p>
+  </div>
+
+  <div id="ytPlayerHost" class="fixed -left-[9999px] -top-[9999px] w-1 h-1 opacity-0 pointer-events-none" aria-hidden="true">
+    <div id="ytPlayer"></div>
+  </div>
+
+  <div class="vignette"></div>
+  <canvas id="mainCanvas"></canvas>
+
+  <div class="fixed top-7 sm:top-9 left-0 right-0 z-30 flex flex-col items-center px-5 text-center pointer-events-none">
+    <h1 id="topPhrase" class="story-text text-visible font-serif-elegant italic text-2xl sm:text-4xl md:text-[42px] text-rose-50 tracking-wide leading-tight">
+      Dicen que un hilo rojo une a dos personas.
+    </h1>
+  </div>
+
+  <div class="fixed bottom-8 left-0 right-0 z-30 flex flex-col items-center gap-3 px-5 text-center pointer-events-none">
+    <p id="bottomHint" class="story-text text-visible font-serif-elegant italic text-base sm:text-xl text-rose-100/75 tracking-wide">
+      Arrástralo y enrédalo libremente
+    </p>
+    <div id="ropeTimerWrap" class="w-44 h-1 rounded-full bg-rose-950/80 border border-rose-300/20 overflow-hidden transition-opacity duration-700">
+      <div id="ropeTimerBar" class="h-full w-0 bg-gradient-to-r from-[#ff2a4b] to-[#ff8fa3] shadow-[0_0_10px_#ff2a4b] transition-[width] duration-150"></div>
+    </div>
+    <button id="continueBtn" type="button"
+      class="pointer-events-auto opacity-0 translate-y-2 pointer-events-none transition-all duration-700 px-5 py-2 rounded-full bg-rose-900/50 hover:bg-rose-700/70 border border-rose-300/30 text-rose-50 text-xs sm:text-sm tracking-widest uppercase backdrop-blur-sm cursor-pointer">
+      Continuar →
+    </button>
+  </div>
+
+  <div id="scrollOverlay">
+    <div id="scrollWrapper" class="scroll-wrapper">
+      <div class="scroll-roller"></div>
+
+      <div id="ribbonWrap" title="Estira el hilo hacia abajo para desenredar y abrir la carta">
+        <svg id="ribbonSvg" class="ribbon-glow w-[200px] sm:w-[230px] h-[155px]" viewBox="0 0 220 155" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path id="coil1" class="cord-coil" d="M100 18 C92 52, 96 86, 102 104" stroke="url(#ribbonGrad)" stroke-width="3.6" stroke-linecap="round"/>
+          <path id="coil2" class="cord-coil" d="M108 16 C103 48, 107 84, 110 105" stroke="url(#ribbonGrad)" stroke-width="3.8" stroke-linecap="round"/>
+          <path id="coil3" class="cord-coil" d="M116 17 C113 50, 117 85, 117 104" stroke="url(#ribbonGrad)" stroke-width="3.6" stroke-linecap="round"/>
+          <path id="coil4" class="cord-coil" d="M124 19 C120 53, 123 84, 123 102" stroke="url(#ribbonGrad)" stroke-width="3.2" stroke-linecap="round"/>
+          <ellipse cx="112" cy="60" rx="8" ry="5.5" fill="#ff2a4b" />
+          <ellipse cx="110" cy="58.5" rx="3" ry="1.6" fill="#ff9eb0" opacity="0.8" />
+          <path id="pullCordPath" d="M112 63 C112 88, 122 108, 112 132" stroke="url(#ribbonGrad)" stroke-width="4" stroke-linecap="round"/>
+          <circle id="pullCordTip" cx="112" cy="136" r="7.5" fill="#ff2a4b" stroke="#ffc2cc" stroke-width="2" />
+          <defs>
+            <linearGradient id="ribbonGrad" x1="0" y1="0" x2="220" y2="155" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#c2122e"/>
+              <stop offset="48%" stop-color="#ff2a4b"/>
+              <stop offset="100%" stop-color="#ff8fa3"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <div id="scrollPaper" class="scroll-paper">
+        <div class="scroll-paper-inner text-center">
+          <h2 id="letterHeading" class="font-script text-4xl sm:text-5xl text-[#b91c34] mb-3 leading-tight">
+            Para Mi amor
+          </h2>
+
+          <div class="w-16 h-[1px] bg-gradient-to-r from-transparent via-[#b91c34]/40 to-transparent mx-auto mb-4"></div>
+
+          <div id="typewriterTarget" class="font-serif-elegant text-[18px] sm:text-[20px] leading-[1.6] text-[#3c2225] text-left whitespace-pre-line min-h-[160px]"></div>
+
+          <div id="letterSignatureWrap" class="opacity-0 transition-opacity duration-1000 mt-5 text-right">
+            <p id="letterSignature" class="font-script text-3xl text-[#9f1229]">Tu persona favorita</p>
+          </div>
+
+          <div id="qrTriggerWrap" class="opacity-0 pointer-events-none transition-all duration-1000 mt-5 flex flex-col items-center gap-2">
+            <button id="showQrBtn" type="button"
+              class="btn-pulse px-6 py-2.5 rounded-full bg-gradient-to-r from-[#8f0e23] to-[#d91e3e] hover:from-[#a8122b] hover:to-[#ff2a4b] text-rose-50 text-xs sm:text-sm font-medium tracking-wide transition active:scale-95 cursor-pointer">
+              Ver sorpresa / Siguiente página →
+            </button>
+          </div>
+
+          <div id="qrSection" class="hidden mt-6 pt-5 border-t border-[#8f0e23]/20 flex flex-col items-center gap-3">
+            <p class="text-[11px] uppercase tracking-[0.22em] text-[#8f0e23]/75">Escaneá para continuar</p>
+            <div class="bg-white p-3 rounded-xl shadow-md border border-[#8f0e23]/15">
+              <div id="qrcode" class="w-[160px] h-[160px] flex items-center justify-center">
+                <img id="qrImage" src="./qr-regalo.png" alt="Código QR del regalo" />
+              </div>
+            </div>
+            <p id="qrUrlLabel" class="text-[11px] text-[#5e3a3f] break-all max-w-full px-2"></p>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <a id="qrDirectLink" href="#" target="_blank" rel="noopener noreferrer"
+                class="px-5 py-2 rounded-full bg-[#8f0e23] hover:bg-[#b91c34] text-white text-xs font-medium transition">
+                Abrir página ↗
+              </a>
+              <button id="openUrlModalBtn" type="button"
+                class="px-4 py-2 rounded-full bg-[#8f0e23]/10 hover:bg-[#8f0e23]/20 text-[#6e1222] text-xs font-medium transition cursor-pointer">
+                Cambiar URL
+              </button>
+              <button id="restartAllBtn" type="button"
+                class="px-4 py-2 rounded-full bg-[#8f0e23]/10 hover:bg-[#8f0e23]/20 text-[#6e1222] text-xs font-medium transition cursor-pointer">
+                Repetir inicio
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-roller"></div>
+    </div>
+  </div>
+
+  <div id="urlModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#1b070c] border border-rose-300/25 p-5 shadow-2xl text-rose-50">
+      <h3 class="font-serif-elegant italic text-2xl text-rose-100 mb-1">Cambiar URL del QR</h3>
+      <p class="text-xs text-rose-200/70 mb-4">Actualiza el enlace directo asociado al código QR.</p>
+      <input id="modalUrlInput" type="url" placeholder="https://lamasowen123-arch.github.io/regalo/"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-rose-200/25 text-sm text-white focus:outline-none focus:border-rose-400 mb-4" />
+      <div class="flex justify-end gap-2">
+        <button id="closeUrlModalBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs transition cursor-pointer">
+          Cancelar
+        </button>
+        <button id="saveUrlModalBtn" type="button"
+          class="px-4 py-2 rounded-xl bg-[#d91e3e] hover:bg-[#ff2a4b] text-white text-xs font-medium transition cursor-pointer">
+          Actualizar URL
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      nextPageUrl: "https://lamasowen123-arch.github.io/regalo/",
+      qrImageSrc: "./qr-regalo.png",
+      bgMusicUrl: "",
+      bgMusicVolume: 0.45,
+      letterAudioUrl: "",
+      letterAudioVolume: 0.85,
+      youtubeVideoId: "",
+      wordText: "Te amo",
+      letterTitle: "Hola, mi amor. ❤️",
+      letterMessage:
+        "Dicen que existe un hilo rojo que está conectado con la persona con la que estamos destinados a estar juntos. Este hilo puede estirarse, como te mostré, enredarse, aparecer o incluso desaparecer. Pero ¿sabés qué hace tan especial ese hilo que nos une? Que nunca se rompe, así como espero que nunca se rompa nuestra relación.\n\n" +
+        "Quiero agradecerte por estar siempre, por cuidar esta relación como lo venís haciendo y por todo lo que hacés por nosotros. Gracias por seguir conmigo a pesar de todo, por elegirme día a día y por compartir tu vida conmigo.\n\n" +
+        "No sabés lo agradecido que estoy por estos dos años a tu lado. Espero que sigamos construyendo muchísimos recuerdos juntos y que ese hilo rojo nos siga uniendo por mucho tiempo más.\n\n" +
+        "Muchas gracias por estos dos años, mi amor. Te amo muchísimo. ❤️",
+      signature: "Owen",
+      typeSpeedMs: 32
+    };
+
+    const canvas = document.getElementById("mainCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const topPhrase = document.getElementById("topPhrase");
+    const bottomHint = document.getElementById("bottomHint");
+    const ropeTimerWrap = document.getElementById("ropeTimerWrap");
+    const ropeTimerBar = document.getElementById("ropeTimerBar");
+    const continueBtn = document.getElementById("continueBtn");
+
+    const scrollOverlay = document.getElementById("scrollOverlay");
+    const scrollWrapper = document.getElementById("scrollWrapper");
+    const ribbonWrap = document.getElementById("ribbonWrap");
+    const ribbonSvg = document.getElementById("ribbonSvg");
+    const pullCordPath = document.getElementById("pullCordPath");
+    const pullCordTip = document.getElementById("pullCordTip");
+    const coils = [
+      document.getElementById("coil1"),
+      document.getElementById("coil2"),
+      document.getElementById("coil3"),
+      document.getElementById("coil4")
+    ];
+    const qrImageEl = document.getElementById("qrImage");
+    const qrUrlLabel = document.getElementById("qrUrlLabel");
+    const qrDirectLink = document.getElementById("qrDirectLink");
+
+    const openUrlModalBtn = document.getElementById("openUrlModalBtn");
+    const restartAllBtn = document.getElementById("restartAllBtn");
+    const urlModal = document.getElementById("urlModal");
+    const modalUrlInput = document.getElementById("modalUrlInput");
+    const closeUrlModalBtn = document.getElementById("closeUrlModalBtn");
+    const saveUrlModalBtn = document.getElementById("saveUrlModalBtn");
+    const audioToggleBtn = document.getElementById("audioToggleBtn");
+    const audioIcon = document.getElementById("audioIcon");
+    const audioLabel = document.getElementById("audioLabel");
+
+    const cornerDotBtn = document.getElementById("cornerDotBtn");
+    const soundPanel = document.getElementById("soundPanel");
+    const closeSoundPanelBtn = document.getElementById("closeSoundPanelBtn");
+
+    const bgSoundBadge = document.getElementById("bgSoundBadge");
+    const bgSoundUrlInput = document.getElementById("bgSoundUrlInput");
+    const bgSoundFileInput = document.getElementById("bgSoundFileInput");
+    const bgVolumeRange = document.getElementById("bgVolumeRange");
+    const bgVolumeLabel = document.getElementById("bgVolumeLabel");
+    const saveBgSoundBtn = document.getElementById("saveBgSoundBtn");
+    const clearBgSoundBtn = document.getElementById("clearBgSoundBtn");
+
+    const letterSoundBadge = document.getElementById("letterSoundBadge");
+    const letterSoundUrlInput = document.getElementById("letterSoundUrlInput");
+    const letterSoundFileInput = document.getElementById("letterSoundFileInput");
+    const letterVolumeRange = document.getElementById("letterVolumeRange");
+    const letterVolumeLabel = document.getElementById("letterVolumeLabel");
+    const saveLetterSoundBtn = document.getElementById("saveLetterSoundBtn");
+    const clearLetterSoundBtn = document.getElementById("clearLetterSoundBtn");
+
+    const soundStatusMsg = document.getElementById("soundStatusMsg");
+
+    const SOUND_STORAGE_KEY = "hilo_rojo_two_sounds_v1";
+    let pendingBgFile = null;
+    let pendingLetterFile = null;
+    let activeBgObjectUrl = null;
+    let activeLetterObjectUrl = null;
+
+    function readSavedSoundConfig() {
+      try {
+        const raw = window.sessionStorage ? window.sessionStorage.getItem(SOUND_STORAGE_KEY) : null;
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeSavedSoundConfig(data) {
+      try {
+        if (window.sessionStorage) {
+          window.sessionStorage.setItem(SOUND_STORAGE_KEY, JSON.stringify(data));
+        }
+      } catch (_) {}
+    }
+
+    function updateSoundBadges(bgLabelText, letterLabelText) {
+      bgSoundBadge.textContent = CONFIG.bgMusicUrl ? (bgLabelText || "Configurado") : "Sin audio";
+      letterSoundBadge.textContent = CONFIG.letterAudioUrl ? (letterLabelText || "Configurado") : "Sin audio";
+    }
+
+    function applySavedSoundOnInit() {
+      const saved = readSavedSoundConfig();
+      if (!saved) {
+        updateSoundBadges("", "");
+        return;
+      }
+      if (typeof saved.bgUrl === "string") {
+        CONFIG.bgMusicUrl = saved.bgUrl;
+        bgSoundUrlInput.value = saved.bgUrl;
+      }
+      if (typeof saved.bgVolume === "number") {
+        CONFIG.bgMusicVolume = Math.max(0, Math.min(1, saved.bgVolume));
+        const pct = Math.round(CONFIG.bgMusicVolume * 100);
+        bgVolumeRange.value = String(pct);
+        bgVolumeLabel.textContent = pct + "%";
+      }
+      if (typeof saved.letterUrl === "string") {
+        CONFIG.letterAudioUrl = saved.letterUrl;
+        letterSoundUrlInput.value = saved.letterUrl;
+      }
+      if (typeof saved.letterVolume === "number") {
+        CONFIG.letterAudioVolume = Math.max(0, Math.min(1, saved.letterVolume));
+        const lPct = Math.round(CONFIG.letterAudioVolume * 100);
+        letterVolumeRange.value = String(lPct);
+        letterVolumeLabel.textContent = lPct + "%";
+      }
+      updateSoundBadges(saved.bgLabel || "", saved.letterLabel || "");
+      if (saved.bgLabel || saved.letterLabel) {
+        soundStatusMsg.textContent = "Configuración de audio cargada.";
+      }
+    }
+
+    letterHeading.textContent = CONFIG.letterTitle;
+    letterSignature.textContent = CONFIG.signature;
+
+    let bgAudioEl = null;
+    let letterAudioEl = null;
+    let musicEnabled = true;
+    let musicStarted = false;
+
+    let ambientCtx = null;
+    let ambientMasterGain = null;
+    let ambientLoopTimer = null;
+    let ambientNoteIdx = 0;
+
+    const AMBIENT_CHORDS = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 329.63],
+      [196.00, 246.94, 293.66, 392.00]
+    ];
+
+    function ensureAmbientContext() {
+      if (!ambientCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+        ambientCtx = new AudioCtx();
+        ambientMasterGain = ambientCtx.createGain();
+        ambientMasterGain.gain.value = 0;
+        ambientMasterGain.connect(ambientCtx.destination);
+      }
+      if (ambientCtx.state === "suspended") {
+        ambientCtx.resume().catch(() => {});
+      }
+      return true;
+    }
+
+    function playAmbientChord(freqs, volumeScale = 1) {
+      if (!ambientCtx || !ambientMasterGain) return;
+      const now = ambientCtx.currentTime;
+      const targetVol = Math.max(0, Math.min(0.16, CONFIG.bgMusicVolume * 0.22 * volumeScale));
+      ambientMasterGain.gain.cancelScheduledValues(now);
+      ambientMasterGain.gain.setTargetAtTime(targetVol, now, 0.45);
+
+      freqs.forEach((freq, i) => {
+        const osc = ambientCtx.createOscillator();
+        const noteGain = ambientCtx.createGain();
+        osc.type = i === 0 ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+
+        noteGain.gain.setValueAtTime(0.0001, now + i * 0.14);
+        noteGain.gain.exponentialRampToValueAtTime(i === 0 ? 0.22 : 0.14, now + i * 0.14 + 0.6);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+
+        osc.connect(noteGain);
+        noteGain.connect(ambientMasterGain);
+        osc.start(now + i * 0.14);
+        osc.stop(now + 4.6);
+      });
+    }
+
+    function startAmbientMusic() {
+      if (!musicEnabled || !ensureAmbientContext()) return;
+      if (ambientLoopTimer) return;
+      const tick = () => {
+        if (!musicEnabled) return;
+        const letterPlaying = letterAudioEl && !letterAudioEl.paused;
+        playAmbientChord(AMBIENT_CHORDS[ambientNoteIdx % AMBIENT_CHORDS.length], letterPlaying ? 0.3 : 1);
+        ambientNoteIdx++;
+      };
+      tick();
+      ambientLoopTimer = setInterval(tick, 4200);
+      musicStarted = true;
+      updateAudioUi();
+    }
+
+    function stopAmbientMusic() {
+      if (ambientLoopTimer) {
+        clearInterval(ambientLoopTimer);
+        ambientLoopTimer = null;
+      }
+      if (ambientCtx && ambientMasterGain) {
+        const now = ambientCtx.currentTime;
+        ambientMasterGain.gain.cancelScheduledValues(now);
+        ambientMasterGain.gain.setTargetAtTime(0.0001, now, 0.25);
+      }
+    }
+
+    function updateAudioUi() {
+      if (!musicEnabled) {
+        audioIcon.textContent = "✕";
+        audioLabel.textContent = "Silencio";
+        audioToggleBtn.classList.add("opacity-65");
+      } else {
+        audioIcon.textContent = "♪";
+        audioLabel.textContent = musicStarted ? "Sonando" : "Música";
+        audioToggleBtn.classList.remove("opacity-65");
+      }
+    }
+
+    function startBackgroundMusic() {
+      if (!musicEnabled) return;
+      if (CONFIG.bgMusicUrl && CONFIG.bgMusicUrl.trim() !== "") {
+        stopAmbientMusic();
+        const targetSrc = CONFIG.bgMusicUrl.trim();
+        if (!bgAudioEl) {
+          bgAudioEl = new Audio(targetSrc);
+          bgAudioEl.loop = true;
+        } else if (bgAudioEl.src !== targetSrc) {
+          bgAudioEl.pause();
+          bgAudioEl.src = targetSrc;
+          bgAudioEl.load();
+        }
+        const letterPlaying = letterAudioEl && !letterAudioEl.paused;
+        bgAudioEl.volume = Math.max(0, Math.min(1, letterPlaying ? CONFIG.bgMusicVolume * 0.25 : CONFIG.bgMusicVolume));
+        bgAudioEl.play().then(() => {
+          musicStarted = true;
+          updateAudioUi();
+        }).catch(() => {});
+      } else {
+        if (bgAudioEl) bgAudioEl.pause();
+        startAmbientMusic();
+      }
+    }
+
+    function playLetterAudio() {
+      if (!musicEnabled) return;
+      if (!CONFIG.letterAudioUrl || CONFIG.letterAudioUrl.trim() === "") return;
+
+      const targetSrc = CONFIG.letterAudioUrl.trim();
+      if (!letterAudioEl) {
+        letterAudioEl = new Audio(targetSrc);
+        letterAudioEl.loop = false;
+        letterAudioEl.addEventListener("ended", () => {
+          if (bgAudioEl && musicEnabled) {
+            bgAudioEl.volume = Math.max(0, Math.min(1, CONFIG.bgMusicVolume));
+          }
+        });
+      } else if (letterAudioEl.src !== targetSrc) {
+        letterAudioEl.pause();
+        letterAudioEl.src = targetSrc;
+        letterAudioEl.load();
+      }
+
+      letterAudioEl.volume = Math.max(0, Math.min(1, CONFIG.letterAudioVolume));
+      if (bgAudioEl && !bgAudioEl.paused) {
+        bgAudioEl.volume = Math.max(0, Math.min(1, CONFIG.bgMusicVolume * 0.25));
+      }
+      letterAudioEl.currentTime = 0;
+      letterAudioEl.play().then(() => {
+        musicStarted = true;
+        updateAudioUi();
+      }).catch(() => {});
+    }
+
+    function stopLetterAudio() {
+      if (letterAudioEl) {
+        letterAudioEl.pause();
+        letterAudioEl.currentTime = 0;
+      }
+      if (bgAudioEl && musicEnabled) {
+        bgAudioEl.volume = Math.max(0, Math.min(1, CONFIG.bgMusicVolume));
+      }
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      if (!musicEnabled) {
+        if (bgAudioEl) bgAudioEl.pause();
+        if (letterAudioEl) letterAudioEl.pause();
+        stopAmbientMusic();
+      } else {
+        startBackgroundMusic();
+        if (stage >= 4) playLetterAudio();
+      }
+      updateAudioUi();
+    }
+
+    audioToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleMusic();
+    });
+
+    window.addEventListener("pointerdown", () => {
+      if (musicEnabled && !musicStarted) startBackgroundMusic();
+    }, { passive: true });
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let time = 0;
+    let activeUrl = CONFIG.nextPageUrl;
+
+    let stage = 1;
+    const PHRASE_DURATION_SEC = 7;
+    const STAGE1_PHRASES = [
+      "Dicen que un hilo rojo une a dos personas.",
+      "Se puede enredar.",
+      "Se puede estirar.",
+      "Nunca se rompe."
+    ];
+    const STAGE1_DURATION_SEC = STAGE1_PHRASES.length * PHRASE_DURATION_SEC;
+    let stage1Elapsed = 0;
+    let stage1Started = false;
+    let dragDistance = 0;
+    let stage1PhraseIdx = 0;
+    let stage1Timer = null;
+    let continueShown = false;
+
+    const pointer = {
+      x: width * 0.5,
+      y: height * 0.5,
+      prevX: width * 0.5,
+      prevY: height * 0.5,
+      down: false,
+      activeNode: -1
+    };
+
+    const NODE_COUNT = 160;
+    let nodes = [];
+    let sticks = [];
+    let sparks = [];
+
+    const ROPE_PATH_POINTS = [
+      [0.00, 0.03], [0.22, 0.09], [0.55, 0.08], [0.85, 0.04],
+      [0.94, 0.12], [0.84, 0.21], [0.52, 0.24], [0.25, 0.21],
+      [0.08, 0.19], [0.06, 0.29], [0.16, 0.40], [0.28, 0.42],
+      [0.35, 0.32], [0.49, 0.31], [0.44, 0.38], [0.64, 0.37],
+      [0.62, 0.45], [0.35, 0.46], [0.18, 0.44], [0.12, 0.54],
+      [0.24, 0.62], [0.48, 0.66], [0.68, 0.54], [0.76, 0.35],
+      [0.86, 0.36], [0.92, 0.54], [0.84, 0.69], [0.62, 0.77],
+      [0.32, 0.78], [0.09, 0.75], [0.01, 0.82], [0.07, 0.91],
+      [0.35, 0.93], [0.75, 0.90], [1.00, 0.96]
+    ];
+
+    function sampleRopePath(t) {
+      const totalSegs = ROPE_PATH_POINTS.length - 1;
+      const scaled = t * totalSegs;
+      const idx = Math.min(Math.floor(scaled), totalSegs - 1);
+      const localT = scaled - idx;
+      const p0 = ROPE_PATH_POINTS[idx];
+      const p1 = ROPE_PATH_POINTS[idx + 1];
+      return {
+        x: (p0[0] + (p1[0] - p0[0]) * localT) * width,
+        y: (p0[1] + (p1[1] - p0[1]) * localT) * height
+      };
+    }
+
+    function initRope() {
+      nodes = [];
+      sticks = [];
+      for (let i = 0; i < NODE_COUNT; i++) {
+        const t = i / (NODE_COUNT - 1);
+        const pt = sampleRopePath(t);
+        nodes.push({ x: pt.x, y: pt.y, oldX: pt.x, oldY: pt.y, pinned: i === 0 || i === NODE_COUNT - 1 });
+      }
+      for (let i = 0; i < NODE_COUNT - 1; i++) {
+        const dx = nodes[i + 1].x - nodes[i].x;
+        const dy = nodes[i + 1].y - nodes[i].y;
+        sticks.push({ a: i, b: i + 1, length: Math.hypot(dx, dy) * 1.04 });
+      }
+    }
+
+    function updateRopePhysics() {
+      const damping = 0.82;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.pinned) continue;
+        const vx = (n.x - n.oldX) * damping;
+        const vy = (n.y - n.oldY) * damping;
+        n.oldX = n.x;
+        n.oldY = n.y;
+        n.x += vx;
+        n.y += vy;
+      }
+      if (pointer.down && pointer.activeNode > 0 && pointer.activeNode < nodes.length - 1) {
+        nodes[pointer.activeNode].x = pointer.x;
+        nodes[pointer.activeNode].y = pointer.y;
+      }
+      for (let iter = 0; iter < 12; iter++) {
+        for (let i = 0; i < sticks.length; i++) {
+          const s = sticks[i];
+          const na = nodes[s.a];
+          const nb = nodes[s.b];
+          const dx = nb.x - na.x;
+          const dy = nb.y - na.y;
+          const dist = Math.hypot(dx, dy) || 0.0001;
+          const diff = (s.length - dist) / dist;
+          const ox = dx * diff * 0.58;
+          const oy = dy * diff * 0.58;
+          if (!na.pinned && !(pointer.down && pointer.activeNode === s.a)) {
+            na.x -= ox * (nb.pinned ? 1 : 0.5);
+            na.y -= oy * (nb.pinned ? 1 : 0.5);
+          }
+          if (!nb.pinned && !(pointer.down && pointer.activeNode === s.b)) {
+            nb.x += ox * (na.pinned ? 1 : 0.5);
+            nb.y += oy * (na.pinned ? 1 : 0.5);
+          }
+        }
+      }
+    }
+
+    function spawnSpark(x, y, power = 1) {
+      if (sparks.length > 130) sparks.shift();
+      sparks.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 1.8 * power,
+        vy: (Math.random() - 0.5) * 1.8 * power - 0.25,
+        life: 1,
+        decay: 0.012 + Math.random() * 0.018,
+        r: 1.0 + Math.random() * 2.4
+      });
+    }
+
+    function drawRope() {
+      if (nodes.length < 2) return;
+      ctx.save();
+      const buildPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(nodes[0].x, nodes[0].y);
+        for (let i = 1; i < nodes.length - 1; i++) {
+          const xc = (nodes[i].x + nodes[i + 1].x) * 0.5;
+          const yc = (nodes[i].y + nodes[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(nodes[i].x, nodes[i].y, xc, yc);
+        }
+        ctx.lineTo(nodes[nodes.length - 1].x, nodes[nodes.length - 1].y);
+      };
+      buildPath();
+      ctx.strokeStyle = "rgba(255, 42, 75, 0.34)";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "#ff2a4b";
+      ctx.shadowBlur = 24;
+      ctx.stroke();
+
+      buildPath();
+      ctx.strokeStyle = "#ff2a4b";
+      ctx.lineWidth = 3.2;
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+
+      buildPath();
+      ctx.strokeStyle = "#ff8fa3";
+      ctx.lineWidth = 1.15;
+      ctx.shadowBlur = 6;
+      ctx.stroke();
+
+      for (let i = 1; i < nodes.length - 1; i += 2) {
+        const n = nodes[i];
+        ctx.fillStyle = "#ffc2cc";
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 1.35 + Math.sin(time * 3 + i) * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      if (Math.random() < 0.35) {
+        const rn = nodes[Math.floor(Math.random() * nodes.length)];
+        spawnSpark(rn.x, rn.y, 0.65);
+      }
+    }
+
+    let textParticles = [];
+    const TEAMO_PATH_POINTS = [
+      [0.06, 0.22], [0.18, 0.14], [0.46, 0.12], [0.76, 0.14],
+      [0.92, 0.26], [0.91, 0.56], [0.80, 0.78], [0.54, 0.88],
+      [0.24, 0.84], [0.10, 0.66], [0.13, 0.42],
+      [0.16, 0.34], [0.30, 0.34], [0.23, 0.34], [0.23, 0.58], [0.28, 0.61],
+      [0.32, 0.52], [0.39, 0.48], [0.39, 0.41], [0.33, 0.41], [0.31, 0.53], [0.36, 0.61], [0.43, 0.56],
+      [0.48, 0.45], [0.44, 0.52], [0.46, 0.61], [0.52, 0.60], [0.55, 0.50], [0.53, 0.44], [0.48, 0.45],
+      [0.55, 0.46], [0.55, 0.61], [0.59, 0.57],
+      [0.60, 0.46], [0.60, 0.60], [0.60, 0.49], [0.64, 0.44], [0.66, 0.50], [0.66, 0.60],
+      [0.66, 0.49], [0.70, 0.44], [0.72, 0.50], [0.72, 0.60], [0.75, 0.57],
+      [0.77, 0.49], [0.79, 0.43], [0.84, 0.45], [0.85, 0.54], [0.82, 0.61], [0.77, 0.58], [0.77, 0.49],
+      [0.86, 0.46], [0.92, 0.35], [0.87, 0.19], [0.62, 0.11],
+      [0.26, 0.11], [0.06, 0.24], [0.05, 0.56], [0.12, 0.85],
+      [0.45, 0.94], [0.84, 0.90], [0.96, 0.68], [0.95, 0.34]
+    ];
+
+    function buildTeAmoSamples() {
+      const out = [];
+      const stepsPerSeg = 5;
+      for (let i = 0; i < TEAMO_PATH_POINTS.length - 1; i++) {
+        const p0 = TEAMO_PATH_POINTS[i];
+        const p1 = TEAMO_PATH_POINTS[i + 1];
+        for (let s = 0; s < stepsPerSeg; s++) {
+          const t = s / stepsPerSeg;
+          out.push({ x: (p0[0] + (p1[0] - p0[0]) * t) * width, y: (p0[1] + (p1[1] - p0[1]) * t) * height });
+        }
+      }
+      const last = TEAMO_PATH_POINTS[TEAMO_PATH_POINTS.length - 1];
+      out.push({ x: last[0] * width, y: last[1] * height });
+      return out;
+    }
+
+    function sampleWordParticles() {
+      const targets = buildTeAmoSamples();
+      textParticles = targets.map((t, idx) => {
+        const rn = nodes[idx % Math.max(1, nodes.length)] || { x: width * 0.5, y: height * 0.5 };
+        return { x: rn.x, y: rn.y, tx: t.x, ty: t.y, vx: 0, vy: 0, size: 1.5, phase: idx * 0.08 };
+      });
+    }
+
+    function updateAndDrawTextParticles(isSpiraling) {
+      if (!textParticles.length) return;
+      for (let i = 0; i < textParticles.length; i++) {
+        const p = textParticles[i];
+        if (!isSpiraling) {
+          p.vx += (p.tx - p.x) * 0.085;
+          p.vy += (p.ty - p.y) * 0.085;
+          const mx = p.x - pointer.x;
+          const my = p.y - pointer.y;
+          const mDist = Math.hypot(mx, my);
+          const radius = pointer.down ? 110 : 75;
+          if (mDist < radius && mDist > 0.1) {
+            const push = (1 - mDist / radius) * (pointer.down ? 4.8 : 2.2);
+            p.vx += (mx / mDist) * push;
+            p.vy += (my / mDist) * push;
+          }
+          p.vx *= 0.78;
+          p.vy *= 0.78;
+          p.x += p.vx;
+          p.y += p.vy;
+        } else {
+          const cx = width * 0.5;
+          const cy = height * 0.5;
+          const dx = cx - p.x;
+          const dy = cy - p.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          p.vx += (dx * 0.045) - (dy / dist) * 2.38;
+          p.vy += (dy * 0.045) + (dx / dist) * 2.38;
+          p.vx *= 0.86;
+          p.vy *= 0.86;
+          p.x += p.vx;
+          p.y += p.vy;
+        }
+      }
+      ctx.save();
+      const buildWordPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(textParticles[0].x, textParticles[0].y);
+        for (let i = 1; i < textParticles.length - 1; i++) {
+          const xc = (textParticles[i].x + textParticles[i + 1].x) * 0.5;
+          const yc = (textParticles[i].y + textParticles[i + 1].y) * 0.5;
+          ctx.quadraticCurveTo(textParticles[i].x, textParticles[i].y, xc, yc);
+        }
+        const last = textParticles[textParticles.length - 1];
+        ctx.lineTo(last.x, last.y);
+      };
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.globalAlpha = isSpiraling ? 0.65 : 1;
+
+      buildWordPath();
+      ctx.strokeStyle = "rgba(255, 42, 75, 0.34)";
+      ctx.lineWidth = 10;
+      ctx.shadowColor = "#ff2a4b";
+      ctx.shadowBlur = 22;
+      ctx.stroke();
+
+      buildWordPath();
+      ctx.strokeStyle = "#ff2a4b";
+      ctx.lineWidth = 3.4;
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+
+      buildWordPath();
+      ctx.strokeStyle = "#ff9eb0";
+      ctx.lineWidth = 1.25;
+      ctx.shadowBlur = 5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSparks() {
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.life -= s.decay;
+        if (s.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = s.life * 0.9;
+        ctx.fillStyle = "#ff6b81";
+        ctx.shadowColor = "#ff2a4b";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function setTopPhrase(text) {
+      topPhrase.classList.remove("text-visible");
+      topPhrase.classList.add("text-hidden");
+      setTimeout(() => {
+        topPhrase.textContent = text;
+        topPhrase.classList.remove("text-hidden");
+        topPhrase.classList.add("text-visible");
+      }, 360);
+    }
+
+    function setBottomHint(text) {
+      bottomHint.classList.remove("text-visible");
+      bottomHint.classList.add("text-hidden");
+      setTimeout(() => {
+        bottomHint.textContent = text;
+        bottomHint.classList.remove("text-hidden");
+        bottomHint.classList.add("text-visible");
+      }, 360);
+    }
+
+    function showContinueButton() {
+      if (continueShown || stage !== 1) return;
+      continueShown = true;
+      continueBtn.classList.remove("opacity-0", "translate-y-2", "pointer-events-none");
+      continueBtn.classList.add("opacity-100", "translate-y-0");
+    }
+
+    function hideContinueButton() {
+      continueBtn.classList.add("opacity-0", "translate-y-2", "pointer-events-none");
+      continueBtn.classList.remove("opacity-100", "translate-y-0");
+    }
+
+    function goToStage2() {
+      if (stage !== 1) return;
+      stage = 2;
+      hideContinueButton();
+      ropeTimerWrap.classList.add("opacity-0");
+      setTopPhrase("El mío siempre llega hasta ti.");
+      setBottomHint("Pasá el dedo o mouse sobre las letras");
+      document.fonts.ready.then(() => sampleWordParticles());
+      setTimeout(() => { if (stage === 2) goToStage3(); }, 5200);
+    }
+
+    function goToStage3() {
+      stage = 3;
+      setTopPhrase("Jala el hilo hacia abajo");
+      setBottomHint("Estirá la punta del hilo rojo para desenredar la carta");
+      setTimeout(() => scrollOverlay.classList.add("active"), 850);
+    }
+
+    function untieRibbonAndOpenScroll() {
+      if (stage !== 3) return;
+      stage = 4;
+      coils.forEach((c) => { if (c) c.style.opacity = "0"; });
+      ribbonWrap.classList.add("untied");
+      if (musicEnabled) {
+        startBackgroundMusic();
+        playLetterAudio();
+      }
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      for (let i = 0; i < 28; i++) {
+        const ang = (Math.PI * 2 * i) / 28;
+        sparks.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * (2.5 + Math.random() * 2.5),
+          vy: Math.sin(ang) * (2.5 + Math.random() * 2.5),
+          life: 1, decay: 0.018 + Math.random() * 0.015, r: 1.5 + Math.random() * 2.2
+        });
+      }
+      setTopPhrase("Para ti");
+      setBottomHint("Una carta guardada en el hilo");
+      setTimeout(() => {
+        scrollWrapper.classList.add("unrolled");
+        setTimeout(() => startTypewriter(CONFIG.letterMessage), 700);
+      }, 320);
+    }
+
+    let pullingRibbon = false;
+    let pullStartY = 0;
+    let pullDeltaY = 0;
+    const PULL_THRESHOLD = 95;
+
+    function updatePullVisual(dy) {
+      const clamped = Math.max(0, Math.min(135, dy));
+      const progress = clamped / PULL_THRESHOLD;
+      const tipY = 136 + clamped * 0.45;
+      const ctrlX = 112 + Math.sin(progress * Math.PI * 2) * 14;
+      const ctrlY = 95 + clamped * 0.35;
+      pullCordPath.setAttribute("d", `M112 63 C${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)}, ${(224 - ctrlX).toFixed(1)} ${(112 + clamped * 0.25).toFixed(1)}, 112 ${tipY.toFixed(1)}`);
+      pullCordTip.setAttribute("cy", tipY.toFixed(1));
+      pullCordTip.setAttribute("r", (7.5 + progress * 2.5).toFixed(1));
+      coils.forEach((coil, idx) => {
+        if (!coil) return;
+        const localP = Math.max(0, Math.min(1, (progress - idx * 0.18) / 0.45));
+        coil.style.opacity = String(1 - localP);
+        coil.style.transform = `translateY(${(localP * 26).toFixed(1)}px) scaleX(${(1 - localP * 0.35).toFixed(2)})`;
+      });
+      ribbonSvg.style.transform = `translateY(${(clamped * 0.12).toFixed(1)}px)`;
+    }
+
+    function resetPullVisual() {
+      pullDeltaY = 0;
+      pullCordPath.setAttribute("d", "M112 63 C112 88, 122 108, 112 132");
+      pullCordTip.setAttribute("cy", "136");
+      pullCordTip.setAttribute("r", "7.5");
+      coils.forEach((coil) => {
+        if (!coil) return;
+        coil.style.opacity = "1";
+        coil.style.transform = "translateY(0px) scaleX(1)";
+      });
+      ribbonSvg.style.transform = "translateY(0px)";
+    }
+
+    ribbonWrap.addEventListener("pointerdown", (e) => {
+      if (stage !== 3) return;
+      pullingRibbon = true;
+      pullStartY = e.clientY;
+      pullDeltaY = 0;
+      ribbonWrap.setPointerCapture?.(e.pointerId);
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!pullingRibbon || stage !== 3) return;
+      pullDeltaY = e.clientY - pullStartY;
+      updatePullVisual(pullDeltaY);
+      if (pullDeltaY >= PULL_THRESHOLD) {
+        pullingRibbon = false;
+        untieRibbonAndOpenScroll();
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!pullingRibbon) return;
+      pullingRibbon = false;
+      if (stage === 3) resetPullVisual();
+    });
+
+    const typewriterTarget = document.getElementById("typewriterTarget");
+    const letterSignatureWrap = document.getElementById("letterSignatureWrap");
+    const qrTriggerWrap = document.getElementById("qrTriggerWrap");
+    const showQrBtn = document.getElementById("showQrBtn");
+    const qrSection = document.getElementById("qrSection");
+    let typeTimer = null;
+
+    function startTypewriter(fullText) {
+      clearTimeout(typeTimer);
+      typewriterTarget.innerHTML = "";
+      letterSignatureWrap.classList.remove("opacity-100");
+      letterSignatureWrap.classList.add("opacity-0");
+      qrTriggerWrap.classList.add("opacity-0", "pointer-events-none");
+      qrTriggerWrap.classList.remove("opacity-100");
+
+      let idx = 0;
+      const cursor = document.createElement("span");
+      cursor.className = "type-cursor";
+
+      function step() {
+        if (idx < fullText.length) {
+          const ch = fullText[idx];
+          if (ch === "\n") typewriterTarget.insertBefore(document.createElement("br"), cursor);
+          else cursor.insertAdjacentText("beforebegin", ch);
+          if (!cursor.parentNode) typewriterTarget.appendChild(cursor);
+          idx++;
+          const paperEl = document.getElementById("scrollPaper");
+          paperEl.scrollTop = paperEl.scrollHeight;
+          const delay = (ch === "." || ch === "!" || ch === "?") ? CONFIG.typeSpeedMs * 5 :
+                        ch === "," ? CONFIG.typeSpeedMs * 2.5 : CONFIG.typeSpeedMs;
+          typeTimer = setTimeout(step, delay);
+        } else {
+          cursor.remove();
+          letterSignatureWrap.classList.remove("opacity-0");
+          letterSignatureWrap.classList.add("opacity-100");
+          setTimeout(() => {
+            qrTriggerWrap.classList.remove("opacity-0", "pointer-events-none");
+            qrTriggerWrap.classList.add("opacity-100");
+          }, 650);
+        }
+      }
+      typewriterTarget.appendChild(cursor);
+      step();
+    }
+
+    function normalizeUrl(raw) {
+      let val = (raw || "").trim();
+      if (!val) return CONFIG.nextPageUrl;
+      if (!/^https?:\/\//i.test(val)) val = "https://" + val;
+      return val;
+    }
+
+    function syncQrDisplay(url) {
+      const cleanUrl = normalizeUrl(url);
+      activeUrl = cleanUrl;
+      if (qrImageEl && qrImageEl.getAttribute("src") !== CONFIG.qrImageSrc) {
+        qrImageEl.src = CONFIG.qrImageSrc;
+      }
+      qrUrlLabel.textContent = cleanUrl;
+      qrDirectLink.href = cleanUrl;
+    }
+
+    cornerDotBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = !soundPanel.classList.contains("hidden");
+      if (isOpen) {
+        soundPanel.classList.add("hidden");
+      } else {
+        if (!pendingBgFile) bgSoundUrlInput.value = CONFIG.bgMusicUrl;
+        if (!pendingLetterFile) letterSoundUrlInput.value = CONFIG.letterAudioUrl;
+        const bgPct = Math.round(CONFIG.bgMusicVolume * 100);
+        const lPct = Math.round(CONFIG.letterAudioVolume * 100);
+        bgVolumeRange.value = String(bgPct);
+        bgVolumeLabel.textContent = bgPct + "%";
+        letterVolumeRange.value = String(lPct);
+        letterVolumeLabel.textContent = lPct + "%";
+        soundPanel.classList.remove("hidden");
+      }
+    });
+
+    closeSoundPanelBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundPanel.classList.add("hidden");
+    });
+
+    bgVolumeRange.addEventListener("input", () => {
+      const pct = Number(bgVolumeRange.value) || 0;
+      bgVolumeLabel.textContent = pct + "%";
+      CONFIG.bgMusicVolume = pct / 100;
+      if (bgAudioEl) {
+        const letterPlaying = letterAudioEl && !letterAudioEl.paused;
+        bgAudioEl.volume = letterPlaying ? CONFIG.bgMusicVolume * 0.25 : CONFIG.bgMusicVolume;
+      }
+    });
+
+    letterVolumeRange.addEventListener("input", () => {
+      const pct = Number(letterVolumeRange.value) || 0;
+      letterVolumeLabel.textContent = pct + "%";
+      CONFIG.letterAudioVolume = pct / 100;
+      if (letterAudioEl) letterAudioEl.volume = CONFIG.letterAudioVolume;
+    });
+
+    bgSoundFileInput.addEventListener("change", () => {
+      const file = bgSoundFileInput.files && bgSoundFileInput.files[0];
+      pendingBgFile = file || null;
+      if (file) {
+        bgSoundUrlInput.value = file.name;
+        soundStatusMsg.textContent = "Fondo listo para guardar: " + file.name;
+      }
+    });
+
+    letterSoundFileInput.addEventListener("change", () => {
+      const file = letterSoundFileInput.files && letterSoundFileInput.files[0];
+      pendingLetterFile = file || null;
+      if (file) {
+        letterSoundUrlInput.value = file.name;
+        soundStatusMsg.textContent = "Audio de carta listo para guardar: " + file.name;
+      }
+    });
+
+    function persistTwoSounds(bgLabel, letterLabel, persistBgUrl, persistLetterUrl) {
+      const prev = readSavedSoundConfig() || {};
+      const safeBgUrl = persistBgUrl !== undefined
+        ? persistBgUrl
+        : (CONFIG.bgMusicUrl && CONFIG.bgMusicUrl.startsWith("blob:") ? (prev.bgUrl || "") : CONFIG.bgMusicUrl);
+      const safeLetterUrl = persistLetterUrl !== undefined
+        ? persistLetterUrl
+        : (CONFIG.letterAudioUrl && CONFIG.letterAudioUrl.startsWith("blob:") ? (prev.letterUrl || "") : CONFIG.letterAudioUrl);
+
+      writeSavedSoundConfig({
+        bgUrl: safeBgUrl,
+        bgVolume: CONFIG.bgMusicVolume,
+        bgLabel: bgLabel !== undefined ? bgLabel : (prev.bgLabel || ""),
+        letterUrl: safeLetterUrl,
+        letterVolume: CONFIG.letterAudioVolume,
+        letterLabel: letterLabel !== undefined ? letterLabel : (prev.letterLabel || "")
+      });
+    }
+
+    saveBgSoundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const typedUrl = bgSoundUrlInput.value.trim();
+      const chosenFile = pendingBgFile || bgSoundFileInput.files?.[0] || null;
+      let finalUrl = CONFIG.bgMusicUrl;
+      let labelText = "";
+      let urlToSaveInSession = undefined;
+
+      if (chosenFile) {
+        if (activeBgObjectUrl) URL.revokeObjectURL(activeBgObjectUrl);
+        activeBgObjectUrl = URL.createObjectURL(chosenFile);
+        finalUrl = activeBgObjectUrl;
+        labelText = chosenFile.name;
+        urlToSaveInSession = "";
+      } else {
+        finalUrl = typedUrl;
+        labelText = finalUrl;
+        urlToSaveInSession = finalUrl;
+      }
+
+      CONFIG.bgMusicUrl = finalUrl;
+      CONFIG.bgMusicVolume = Math.max(0, Math.min(1, (Number(bgVolumeRange.value) || 45) / 100));
+      pendingBgFile = null;
+      if (bgAudioEl) { bgAudioEl.pause(); bgAudioEl = null; }
+      persistTwoSounds(labelText, undefined, urlToSaveInSession, undefined);
+      updateSoundBadges(labelText, undefined);
+      musicEnabled = true;
+      musicStarted = false;
+      startBackgroundMusic();
+      soundStatusMsg.textContent = CONFIG.bgMusicUrl ? "Fondo guardado: " + labelText : "Ingresá URL o archivo de fondo.";
+    });
+
+    clearBgSoundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pendingBgFile = null;
+      if (activeBgObjectUrl) { URL.revokeObjectURL(activeBgObjectUrl); activeBgObjectUrl = null; }
+      bgSoundFileInput.value = "";
+      bgSoundUrlInput.value = "";
+      CONFIG.bgMusicUrl = "";
+      if (bgAudioEl) { bgAudioEl.pause(); bgAudioEl = null; }
+      persistTwoSounds("", undefined, "", undefined);
+      updateSoundBadges("", undefined);
+      musicStarted = false;
+      updateAudioUi();
+      soundStatusMsg.textContent = "Audio de fondo quitado.";
+    });
+
+    saveLetterSoundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const typedUrl = letterSoundUrlInput.value.trim();
+      const chosenFile = pendingLetterFile || letterSoundFileInput.files?.[0] || null;
+      let finalUrl = CONFIG.letterAudioUrl;
+      let labelText = "";
+      let urlToSaveInSession = undefined;
+
+      if (chosenFile) {
+        if (activeLetterObjectUrl) URL.revokeObjectURL(activeLetterObjectUrl);
+        activeLetterObjectUrl = URL.createObjectURL(chosenFile);
+        finalUrl = activeLetterObjectUrl;
+        labelText = chosenFile.name;
+        urlToSaveInSession = "";
+      } else {
+        finalUrl = typedUrl;
+        labelText = finalUrl;
+        urlToSaveInSession = finalUrl;
+      }
+
+      CONFIG.letterAudioUrl = finalUrl;
+      CONFIG.letterAudioVolume = Math.max(0, Math.min(1, (Number(letterVolumeRange.value) || 85) / 100));
+      pendingLetterFile = null;
+      if (letterAudioEl) { letterAudioEl.pause(); letterAudioEl = null; }
+      persistTwoSounds(undefined, labelText, undefined, urlToSaveInSession);
+      updateSoundBadges(undefined, labelText);
+      soundStatusMsg.textContent = CONFIG.letterAudioUrl ? "Audio de carta guardado: " + labelText : "Ingresá URL o archivo para la carta.";
+    });
+
+    clearLetterSoundBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      pendingLetterFile = null;
+      if (activeLetterObjectUrl) { URL.revokeObjectURL(activeLetterObjectUrl); activeLetterObjectUrl = null; }
+      letterSoundFileInput.value = "";
+      letterSoundUrlInput.value = "";
+      CONFIG.letterAudioUrl = "";
+      stopLetterAudio();
+      if (letterAudioEl) { letterAudioEl.pause(); letterAudioEl = null; }
+      persistTwoSounds(undefined, "", undefined, "");
+      updateSoundBadges(undefined, "");
+      soundStatusMsg.textContent = "Audio de la carta quitado.";
+    });
+
+    function findNearestNode(x, y) {
+      let best = -1;
+      let bestDist = 110;
+      for (let i = 1; i < nodes.length - 1; i++) {
+        const d = Math.hypot(nodes[i].x - x, nodes[i].y - y);
+        if (d < bestDist) { bestDist = d; best = i; }
+      }
+      return best;
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      pointer.down = true;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.prevX = e.clientX;
+      pointer.prevY = e.clientY;
+      if (stage === 1) {
+        pointer.activeNode = findNearestNode(e.clientX, e.clientY);
+        if (pointer.activeNode === -1) {
+          let minD = Infinity;
+          for (let i = 1; i < nodes.length - 1; i++) {
+            const d = Math.hypot(nodes[i].x - e.clientX, nodes[i].y - e.clientY);
+            if (d < minD) { minD = d; pointer.activeNode = i; }
+          }
+        }
+        spawnSpark(e.clientX, e.clientY, 1.5);
+      }
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      pointer.prevX = pointer.x;
+      pointer.prevY = pointer.y;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      if (stage === 1 && pointer.down) {
+        if (!stage1Started) stage1Started = true;
+        const stepDist = Math.hypot(pointer.x - pointer.prevX, pointer.y - pointer.prevY);
+        dragDistance += stepDist;
+        if (stepDist > 3 && Math.random() < 0.7) spawnSpark(pointer.x, pointer.y, 1.3);
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      pointer.down = false;
+      pointer.activeNode = -1;
+    });
+
+    continueBtn.addEventListener("click", goToStage2);
+
+    showQrBtn.addEventListener("click", () => {
+      stage = 5;
+      qrTriggerWrap.classList.add("hidden");
+      qrSection.classList.remove("hidden");
+      syncQrDisplay(activeUrl);
+      const sp = document.getElementById("scrollPaper");
+      setTimeout(() => { sp.scrollTo({ top: sp.scrollHeight, behavior: "smooth" }); }, 120);
+    });
+
+    openUrlModalBtn.addEventListener("click", () => {
+      modalUrlInput.value = activeUrl;
+      urlModal.classList.remove("hidden");
+      urlModal.classList.add("flex");
+      modalUrlInput.focus();
+    });
+    closeUrlModalBtn.addEventListener("click", () => {
+      urlModal.classList.add("hidden");
+      urlModal.classList.remove("flex");
+    });
+    saveUrlModalBtn.addEventListener("click", () => {
+      syncQrDisplay(modalUrlInput.value);
+      urlModal.classList.add("hidden");
+      urlModal.classList.remove("flex");
+    });
+
+    restartAllBtn.addEventListener("click", () => {
+      clearTimeout(typeTimer);
+      stopLetterAudio();
+      stage = 1;
+      stage1Elapsed = 0;
+      stage1Started = false;
+      dragDistance = 0;
+      stage1PhraseIdx = 0;
+      continueShown = false;
+      ropeTimerBar.style.width = "0%";
+      ropeTimerWrap.classList.remove("opacity-0");
+      hideContinueButton();
+      textParticles = [];
+      scrollOverlay.classList.remove("active");
+      setTimeout(() => {
+        scrollWrapper.classList.remove("unrolled");
+        ribbonWrap.classList.remove("untied");
+        resetPullVisual();
+        qrSection.classList.add("hidden");
+        typewriterTarget.innerHTML = "";
+        letterSignatureWrap.classList.remove("opacity-100");
+        letterSignatureWrap.classList.add("opacity-0");
+        qrTriggerWrap.classList.add("opacity-0", "pointer-events-none");
+        qrTriggerWrap.classList.remove("opacity-100");
+      }, 500);
+      initRope();
+      setTopPhrase(STAGE1_PHRASES[0]);
+      setBottomHint("Arrástralo y enrédalo libremente");
+      clearTimeout(stage1Timer);
+      stage1Timer = setTimeout(showContinueButton, 10000);
+    });
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initRope();
+      if (stage === 2) sampleWordParticles();
+    }
+
+    window.addEventListener("resize", resize);
+
+    function animate() {
+      time += 0.016;
+      ctx.clearRect(0, 0, width, height);
+
+      if (stage === 1) {
+        updateRopePhysics();
+        drawRope();
+        if (stage1Started) {
+          stage1Elapsed += 0.016;
+          const nextIdx = Math.min(STAGE1_PHRASES.length - 1, Math.floor(stage1Elapsed / PHRASE_DURATION_SEC));
+          if (nextIdx !== stage1PhraseIdx) {
+            stage1PhraseIdx = nextIdx;
+            setTopPhrase(STAGE1_PHRASES[stage1PhraseIdx]);
+          }
+          const pct = Math.min(100, (stage1Elapsed / STAGE1_DURATION_SEC) * 100);
+          ropeTimerBar.style.width = pct.toFixed(1) + "%";
+          if (stage1Elapsed >= STAGE1_DURATION_SEC) goToStage2();
+        }
+      } else if (stage === 2) {
+        updateAndDrawTextParticles(false);
+      } else if (stage === 3) {
+        updateAndDrawTextParticles(true);
+      }
+
+      drawSparks();
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("load", () => {
+      applySavedSoundOnInit();
+      resize();
+      syncQrDisplay(CONFIG.nextPageUrl);
+      updateAudioUi();
+      animate();
+      stage1Timer = setTimeout(showContinueButton, 10000);
+    });
+  </script>
+</body>
+</html>
